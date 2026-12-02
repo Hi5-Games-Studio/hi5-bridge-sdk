@@ -1,0 +1,53 @@
+{
+  "name": "hi5-bridge-sdk",
+  "version": "1.0.0",
+  "description": "Hi5 Games SDK for HTML5 games: ads, saves, pause and mute, loading and game events, with a Phaser 3 plugin and a QA tool.",
+  "keywords": [
+    "html5",
+    "h5",
+    "phaser",
+    "ads",
+    "sdk",
+    "qa"
+  ],
+  "author": {
+    "name": "Hi5Games"
+  },
+  "homepage": "https://github.com/Hi5-Games-Studio/hi5-bridge-sdk",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Hi5-Games-Studio/hi5-bridge-sdk.git"
+  },
+  "main": "dist/hi5-sdk.js",
+  "module": "dist/hi5-sdk.esm.js",
+  "types": "dist/hi5-sdk.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/hi5-sdk.d.ts",
+      "import": "./dist/hi5-sdk.esm.js",
+      "require": "./dist/hi5-sdk.js"
+    },
+    "./phaser": {
+      "types": "./dist/hi5-sdk-phaser.d.ts",
+      "import": "./dist/hi5-sdk-phaser.esm.js",
+      "require": "./dist/hi5-sdk-phaser.js"
+    }
+  },
+  "files": [
+    "dist",
+    "tools",
+    "Documentation~",
+    "README.md",
+    "CHANGELOG.md"
+  ],
+  "bin": {
+    "h5-packager": "tools/h5-packager/bin/h5-packager.js"
+  },
+  "scripts": {
+    "validate": "node tools/h5-packager/bin/h5-packager.js validate --in",
+    "qa": "node tools/h5-packager/bin/h5-packager.js qa --open --in"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

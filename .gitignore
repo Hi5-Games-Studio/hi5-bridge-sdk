@@ -1,0 +1,5 @@
+node_modules/
+samples/*/dist/
+qa-report*.json
+qa-screens/
+.DS_Store

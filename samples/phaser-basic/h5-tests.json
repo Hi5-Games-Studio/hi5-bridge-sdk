@@ -1,0 +1,21 @@
+{ "saveKey": "hi5_phaser_sample_v1", "saveFormat": "raw",
+  "tests": [
+    { "id": "inter_next_level", "save": { "v": 1, "coins": 0, "level": 1 }, "settings": { "interstitial": "success" },
+      "steps": ["wait:500", "hook:next", "waitfor:ad:interstitial:close:level_end"],
+      "expect": ["paused@ad", "silent@ad", "hook:level=2", "noerrors"] },
+    { "id": "inter_nofill", "save": { "v": 1, "coins": 0, "level": 5 }, "settings": { "interstitial": "nofill" },
+      "steps": ["wait:500", "hook:next", "waitfor:ad:interstitial:nofill"],
+      "expect": ["hook:level=6", "noerrors"] },
+    { "id": "rewarded_watched", "save": { "v": 1, "coins": 0, "level": 1 }, "settings": { "rewarded": "success" },
+      "steps": ["wait:500", "hook:reward", "waitfor:ad:rewarded:completed:coins", "wait:300"],
+      "expect": ["hook:coins=10", "paused@ad", "silent@ad"] },
+    { "id": "rewarded_closed_early", "save": { "v": 1, "coins": 30, "level": 1 }, "settings": { "rewarded": "skip" },
+      "steps": ["wait:500", "hook:reward", "waitfor:ad:rewarded:skipped", "wait:300"],
+      "expect": ["hook:coins=30", "noerrors"] },
+    { "id": "save_survives_reload", "save": { "v": 1, "coins": 70, "level": 9 },
+      "steps": ["wait:500", "reload", "wait:1500"],
+      "expect": ["hook:level=9", "hook:coins=70"] },
+    { "id": "foreign_save_ignored", "save": { "unityLevel": 42, "coins": "999" },
+      "steps": ["wait:1500"],
+      "expect": ["hook:level=1", "hook:coins=0", "noerrors"] }
+  ] }

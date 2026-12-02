@@ -1,0 +1,12 @@
+{
+  "name": "hi5-sample-phaser-basic",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Minimal Phaser 3 game using the Hi5 SDK: init, interstitial, rewarded, pause/mute, saves.",
+  "scripts": {
+    "build": "node build.js",
+    "validate": "node build.js && node ../../tools/h5-packager/bin/h5-packager.js validate --in dist",
+    "qa": "node build.js && node ../../tools/h5-packager/bin/h5-packager.js qa --in dist --open"
+  },
+  "dependencies": { "phaser": "3.60.0" }
+}
