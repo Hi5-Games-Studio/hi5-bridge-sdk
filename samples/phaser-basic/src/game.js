@@ -60,7 +60,11 @@
         return Hi5.showInterstitial('level_end').then(function () { Hi5.levelStarted(String(state.level)); });
       };
       actions.reward = function () {
-        return Hi5.showRewarded('coins').then(function (earned) { if (earned) { state.coins += 10; save(); } });
+        // Standard analytics events (docs/api/iap-analytics.md). Never track game_ready or level_* here: Hi5.levelCompleted etc. already report them.
+        Hi5.analytics.track('ad_offer_shown', { placement: 'coins', type: 'rewarded' });
+        return Hi5.showRewarded('coins').then(function (earned) {
+          if (earned) { state.coins += 10; save(); Hi5.analytics.track('currency_earned', { currency: 'coins', amount: 10, source: 'rewarded_ad' }); }
+        });
       };
       var y = 230, gap = 56;
       button(this, W / 2, y, 'Next level (interstitial)', actions.next);

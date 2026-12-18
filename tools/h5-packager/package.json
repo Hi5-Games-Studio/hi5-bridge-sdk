@@ -1,6 +1,6 @@
 {
   "name": "h5-packager",
-  "version": "2.1.0",
+  "version": "2.1.14",
   "description": "Checks an HTML5 build folder (validate) and serves the H5 QA tool (qa). Zero dependencies.",
   "bin": {
     "h5-packager": "bin/h5-packager.js"

@@ -1,6 +1,6 @@
 {
   "name": "hi5-bridge-sdk",
-  "version": "1.0.0",
+  "version": "2.2.0",
   "description": "Hi5 Games SDK for HTML5 games: ads, saves, pause and mute, loading and game events, with a Phaser 3 plugin and a QA tool.",
   "keywords": [
     "html5",

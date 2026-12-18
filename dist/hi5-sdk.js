@@ -1,4 +1,4 @@
-/*! Hi5 web SDK 1.0.0 */
+/*! Hi5 web SDK 2.2.0 */
 (function (root, factory) {
   var Hi5 = factory(root);
   if (typeof module === 'object' && module.exports) module.exports = Hi5;
@@ -13,7 +13,7 @@ function createHi5(win) {
   'use strict';
   if (win.__hi5Sdk) return win.__hi5Sdk;   // UMD and ESM copies on one page share one client
 
-  var VERSION = '1.0.0';
+  var VERSION = '2.2.0';
   var TIMEOUT = { showInterstitial: 180000, showRewarded: 180000, showBanner: 15000, hideBanner: 15000, showAdvancedBanners: 15000, hideAdvancedBanners: 15000 };
   var DEFAULT_TIMEOUT = 15000;
   var EVENTS = ['ready', 'pause', 'mute'];
@@ -77,12 +77,15 @@ function createHi5(win) {
     }, 500);
   }
 
+  var DEVICES = ['desktop', 'mobile', 'tablet', 'tv'];
+  function device(v) { v = String(v || '').toLowerCase(); return DEVICES.indexOf(v) >= 0 ? v : 'desktop'; }
+
   function onMessage(m) {
     if (!m || !m.type) return;
     switch (m.type) {
       case 'ready':
         if (info) return;
-        info = { platform: m.platform || 'none', banner: !!m.banner, advancedBanner: !!m.advancedBanner, adblock: !!m.adblock };
+        info = { platform: m.platform || 'none', banner: !!m.banner, advancedBanner: !!m.advancedBanner, adblock: !!m.adblock, iap: !!m.iap, analytics: !!m.analytics, device: device(m.device) };
         if (m.flag) { visibilityOn = false; if (src.hidden) { src.hidden = false; recompute(); } }
         send('trace', { type: opts.debug ? 'on' : 'off' });
         log('ready', info);
@@ -107,7 +110,7 @@ function createHi5(win) {
 
   function traceState() {
     var s = 'web sdk ' + VERSION + ' | sdk paused ' + out.paused + ' muted ' + out.muted +
-      ' | screen ' + win.innerWidth + 'x' + win.innerHeight;
+      ' | device ' + (info ? info.device : '?') + ' | screen ' + win.innerWidth + 'x' + win.innerHeight;
     if (traceStateFn) { try { s += ' | ' + traceStateFn(); } catch (e) {} }
     return s;
   }
@@ -172,7 +175,8 @@ function createHi5(win) {
     started = new Promise(function (resolve) {
       var h = H5();
       if (!h) {
-        info = { platform: 'none', banner: false, advancedBanner: false, adblock: false };
+        var q = ((win.location && win.location.search || '').match(/[?&]h5device=([^&]+)/) || [])[1];
+        info = { platform: 'none', banner: false, advancedBanner: false, adblock: false, iap: false, analytics: false, device: device(q) };
         log('no H5 runtime on the page, simulating');
         fire('ready', info);
         resolve(info);
@@ -191,6 +195,49 @@ function createHi5(win) {
   var str = function (v) { return v == null ? undefined : String(v); };
   var event = function (type, name) { start(); return request('event', { type: type, name: str(name) }).then(function () {}); };
 
+  // ---------------------------------------------------------------- IAP and analytics
+  // Same on every portal: where the portal has no IAP the answers are "unsupported" (empty catalog, no purchases,
+  // purchase -> {ok:false,status:'unsupported'}); nothing throws or hangs. The runtime decides (ready.iap).
+  function parse(v) { try { return JSON.parse(v); } catch (e) { return null; } }
+  function list(r, pick) {
+    var o = r.ok ? parse(r.value) : null, a = o && o.items instanceof Array ? o.items : [], out = [];
+    for (var i = 0; i < a.length; i++) out.push(pick(a[i]));
+    return out;
+  }
+  function iapRequest(method, args) {
+    return start().then(function () { return info && info.iap ? request(method, args) : { ok: true, value: JSON.stringify({ status: 'unsupported' }) }; });
+  }
+  function status(r) { var o = r.ok ? parse(r.value) : null; return o && o.status ? o.status : 'error'; }
+  var iap = {
+    get isSupported() { return !!(info && info.iap); },
+    /** [{id, title, description, priceText, priceValue, priceCurrency}]; [] when unsupported or on error. Never rejects. */
+    getCatalog: function () {
+      return iapRequest('iapCatalog', {}).then(function (r) {
+        return list(r, function (p) { return { id: p.id, title: p.title || '', description: p.description || '', priceText: p.priceText || '', priceValue: Number(p.priceValue) || 0, priceCurrency: p.priceCurrency || '' }; });
+      });
+    },
+    /** Purchases bought but not consumed yet: [{id}]. Call at start-up to grant what a lost connection left open. */
+    getPurchases: function () { return iapRequest('iapPurchases', {}).then(function (r) { return list(r, function (p) { return { id: p.id }; }); }); },
+    /** Only from a player action. Resolves {ok, status: 'success'|'cancelled'|'unsupported'|'error', id}. Never rejects. */
+    purchase: function (id) {
+      id = String(id);
+      return iapRequest('iapPurchase', { key: id }).then(function (r) { var st = status(r); return { ok: st === 'success', status: st, id: id }; });
+    },
+    /** After the item was granted, for consumable products only. Resolves true on success. */
+    consume: function (id) { return iapRequest('iapConsume', { key: String(id) }).then(function (r) { return status(r) === 'success'; }); }
+  };
+  var analytics = {
+    get isSupported() { return !!(info && info.analytics); },
+    /** Fire and forget: name (snake_case), data = flat object of string/number/boolean. No-op where unsupported. Never throws. */
+    track: function (name, data) {
+      try {
+        if (name == null || String(name) === '') return;
+        var json = data && typeof data === 'object' ? JSON.stringify(data) : undefined;
+        start().then(function () { if (info && info.analytics) send('analytics', { name: String(name), json: json }); });
+      } catch (e) { warn('analytics.track failed', e); }
+    }
+  };
+
   var Hi5 = {
     version: VERSION,
     /** Connects to the page runtime. Safe to call many times; every other method also waits for it. */
@@ -201,6 +248,12 @@ function createHi5(win) {
     get isMuted() { return out.muted; },
     get isBannerSupported() { return !!(info && info.banner); },
     get isAdvancedBannersSupported() { return !!(info && info.advancedBanner); },
+    get isIapSupported() { return !!(info && info.iap); },
+    get isAnalyticsSupported() { return !!(info && info.analytics); },
+    /** 'desktop' | 'mobile' | 'tablet' | 'tv'. Valid once ready; 'desktop' before that and when the runtime does not say. */
+    get deviceType() { return info ? info.device : 'desktop'; },
+    /** True for 'mobile' and 'tablet' (touch-first device). */
+    get isMobile() { return !!info && (info.device === 'mobile' || info.device === 'tablet'); },
 
     on: function (name, cb) {
       if (EVENTS.indexOf(name) < 0) throw new Error('Hi5.on: unknown event ' + name);
@@ -243,6 +296,9 @@ function createHi5(win) {
     load: function (key) { return request('load', { key: String(key) }).then(function (r) { return r.ok ? r.value : null; }); },
     playerName: function () { return request('playerName', {}).then(function (r) { return r.ok && r.value ? r.value : 'Player'; }); },
     locale: function () { return request('locale', {}).then(function (r) { return r.value || 'en'; }); },
+
+    iap: iap,
+    analytics: analytics,
 
     /** The game's own mute toggle. Combined with platform mute: the 'mute' event and isMuted reflect both. */
     setAudioMute: function (muted) { src.gameMute = !!muted; recompute(); },

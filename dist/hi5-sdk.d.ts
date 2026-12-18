@@ -5,6 +5,42 @@ export interface Hi5ReadyInfo {
   banner: boolean;
   advancedBanner: boolean;
   adblock: boolean;
+  /** True when the portal sells in-app products through the SDK (Hi5.iap works). */
+  iap: boolean;
+  /** True when Hi5.analytics.track reaches the portal. */
+  analytics: boolean;
+  /** Kind of device. From the portal when it reports one, else worked out from the browser; add ?h5device=mobile to the page URL to test. */
+  device: Hi5DeviceType;
+}
+export type Hi5DeviceType = 'desktop' | 'mobile' | 'tablet' | 'tv';
+export interface Hi5Product {
+  id: string;
+  title: string;
+  description: string;
+  /** Price as the portal shows it (with currency). Show this; never hardcode prices. */
+  priceText: string;
+  priceValue: number;
+  priceCurrency: string;
+}
+export interface Hi5Purchase { id: string; }
+export type Hi5PurchaseStatus = 'success' | 'cancelled' | 'unsupported' | 'error';
+export interface Hi5PurchaseResult { ok: boolean; status: Hi5PurchaseStatus; id: string; }
+export interface Hi5Iap {
+  /** False on portals without in-app purchases: hide the shop (no greyed buttons, no external links). */
+  readonly isSupported: boolean;
+  /** Products with the portal's prices. [] when unsupported or on error. Never rejects. */
+  getCatalog(): Promise<Hi5Product[]>;
+  /** Bought but not consumed yet. Call at start-up and grant what is missing. Never rejects. */
+  getPurchases(): Promise<Hi5Purchase[]>;
+  /** Only from a player action. Never rejects. */
+  purchase(id: string): Promise<Hi5PurchaseResult>;
+  /** After granting a consumable product (never for permanent ones). Resolves true on success. */
+  consume(id: string): Promise<boolean>;
+}
+export interface Hi5Analytics {
+  readonly isSupported: boolean;
+  /** Fire and forget; no-op where unsupported. name: snake_case; data: flat object of string/number/boolean. Never throws. */
+  track(name: string, data?: Record<string, string | number | boolean>): void;
 }
 export interface Hi5InitOptions {
   /** Logs SDK activity to the console and shows the "H5 log" trace button. Use only in test builds. */
@@ -20,6 +56,12 @@ export interface Hi5Sdk {
   readonly isMuted: boolean;
   readonly isBannerSupported: boolean;
   readonly isAdvancedBannersSupported: boolean;
+  readonly isIapSupported: boolean;
+  readonly isAnalyticsSupported: boolean;
+  /** Kind of device; valid once ready ('desktop' before that). Use it to hide touch controls on desktop. */
+  readonly deviceType: Hi5DeviceType;
+  /** True for 'mobile' and 'tablet'. */
+  readonly isMobile: boolean;
 
   /** Connects to the portal. Safe to call more than once; every other method waits for it. */
   init(options?: Hi5InitOptions): Promise<Hi5ReadyInfo>;
@@ -53,6 +95,9 @@ export interface Hi5Sdk {
   playerName(): Promise<string>;
   /** Two-letter language code, e.g. 'en'. */
   locale(): Promise<string>;
+
+  readonly iap: Hi5Iap;
+  readonly analytics: Hi5Analytics;
 
   /** The game's own mute toggle (combined with portal mute in isMuted and the 'mute' event). */
   setAudioMute(muted: boolean): void;

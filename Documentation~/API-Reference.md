@@ -16,11 +16,12 @@ Everything goes through one object, `Hi5` (global from `hi5-sdk.js`, or `import 
 
 | Module | Calls |
 |---|---|
-| [Platform](api/platform.md) | `init`, `isReady`, `platform`, `on('ready' / 'pause' / 'mute')`, `off`, `isPaused`, `isMuted`, `setAudioMute` |
+| [Platform](api/platform.md) | `init`, `isReady`, `platform`, `deviceType`, `isMobile`, `on('ready' / 'pause' / 'mute')`, `off`, `isPaused`, `isMuted`, `setAudioMute` |
 | [Storage](api/storage.md) | `save`, `load` |
 | [Interstitial](api/advertisement/interstitial.md) | `showInterstitial` |
 | [Rewarded](api/advertisement/rewarded.md) | `showRewarded` |
 | [Banner](api/advertisement/banner.md) | `isBannerSupported`, `showBanner`, `hideBanner`, `isAdvancedBannersSupported`, `showAdvancedBanners`, `hideAdvancedBanners` |
+| [In-app purchases and analytics](api/iap-analytics.md) | `iap.isSupported`, `iap.getCatalog`, `iap.getPurchases`, `iap.purchase`, `iap.consume`, `analytics.isSupported`, `analytics.track` |
 | [Player](api/player.md) | `playerName`, `locale` |
 | [Game events](api/game-events.md) | `loadingProgress`, `gameReady`, `levelStarted`, `levelCompleted`, `levelFailed`, `levelPaused`, `levelResumed` |
 

@@ -1,4 +1,4 @@
-/*! Hi5 web SDK 1.0.0 */
+/*! Hi5 web SDK 2.2.0 */
 (function (root) {
 /* Hi5 plugin for Phaser 3 (3.60+). Global plugin: applies the SDK's pause/mute to the game and reports loading progress.
  *

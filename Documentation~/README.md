@@ -20,6 +20,7 @@ Build your HTML5 game **once**, test it with the QA tool, and send it to us. We 
 | [Interstitial](api/advertisement/interstitial.md) | Full-screen ads between game moments (required) |
 | [Rewarded](api/advertisement/rewarded.md) | Ads the player chooses to watch for a reward |
 | [Banner](api/advertisement/banner.md) | Banner ads |
+| [In-app purchases and analytics](api/iap-analytics.md) | `Hi5.iap` and `Hi5.analytics`; hide the shop where purchases are not supported |
 | [Player](api/player.md) | Player name and language |
 | [Game events](api/game-events.md) | Loading progress, `gameReady` and level events (`gameReady` is required) |
 

@@ -22,7 +22,7 @@ Your browser opens the tool at `http://localhost:8080` (`--port` to change it). 
 
 ## What to look at
 
-The tool starts in **guided steps**: the game on the left, one test card on the right. Follow the card: do what it says, answer if it asks. When it detects something (a save, an ad, a mute) the card says so and waits for you to press **Continue**. **Can't trigger it** records the step as a finding when you cannot make the game do it. **Reload game** (bottom right) restarts the game and keeps your results. Every step must pass before you send the build.
+The tool starts in **guided steps**: the game on the left, one test card on the right. Follow the card: do what it says, answer if it asks. When it detects something (a save, an ad, a mute) the card says so and waits for you to press **Continue**. **Can't trigger it** records the step as a finding when you cannot make the game do it. The reload button at the bottom left of the game restarts the game and keeps your results. Every step must pass before you send the build.
 
 1. **Build startup** - the tool waits for the SDK to start and `gameReady()`, then asks whether the game is actually ready at that moment.
 2. **Game saves** - required. Play until the game saves, press **Reload game**, then answer whether your progress is restored.
